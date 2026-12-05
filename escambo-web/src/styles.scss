@@ -688,6 +688,11 @@ a {
   .ng-invalid.ng-touched {
     border-color: var(--danger);
   }
+
+  .field__error {
+    color: var(--danger);
+    font-size: 0.8125rem;
+  }
 }
 
 .segmented {

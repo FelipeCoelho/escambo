@@ -3,10 +3,11 @@ spring:
     name: escambo-api
   profiles:
     # Sem perfil explícito (ex.: "Run" na IDE) sobe o ambiente local completo:
-    # segredo de desenvolvimento + adaptadores em memória + dados de demonstração.
+    # segredo de desenvolvimento + MongoDB do docker-compose.dev.yml + dados de
+    # demonstração. Sem Docker, use SPRING_PROFILES_ACTIVE=dev,inmemory,demo.
     # Produção sempre define SPRING_PROFILES_ACTIVE=prod (Dockerfile/compose),
     # o que desativa este padrão.
-    default: dev,inmemory,demo
+    default: dev,demo
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/escambo?directConnection=true&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority}
   data:

@@ -10,8 +10,16 @@
       <label><input type="radio" formControlName="type" value="SERVICO" /> Serviço</label>
       <label><input type="radio" formControlName="type" value="PRODUTO" /> Produto</label>
     </fieldset>
-    <label class="field"><span>Título</span><input type="text" formControlName="title" placeholder="Ex.: Conserto de vazamento" /></label>
-    <label class="field"><span>Descrição</span><textarea rows="3" formControlName="description"></textarea></label>
+    <label class="field">
+      <span>Título</span>
+      <input type="text" formControlName="title" placeholder="Ex.: Conserto de vazamento" />
+      @if (showError('title')) { <small class="field__error">Informe o título (até 80 caracteres).</small> }
+    </label>
+    <label class="field">
+      <span>Descrição</span>
+      <textarea rows="3" formControlName="description" placeholder="O que está incluso, onde e quando"></textarea>
+      @if (showError('description')) { <small class="field__error">Descreva a oferta (até 1000 caracteres).</small> }
+    </label>
     <label class="field">
       <span>Categoria</span>
       <select formControlName="categoryCode">
@@ -20,16 +28,19 @@
           <option [value]="category.code">{{ category.name }}</option>
         }
       </select>
+      @if (showError('categoryCode')) { <small class="field__error">Selecione uma categoria.</small> }
     </label>
     <div class="form-row">
-      <label class="field"><span>Preço (CU)</span><input type="number" min="0.01" step="0.5" formControlName="price" /></label>
+      <label class="field"><span>Preço (CU)</span><input type="number" min="0.01" step="0.5" formControlName="price" />
+        @if (showError('price')) { <small class="field__error">Preço maior que zero.</small> }
+      </label>
       <label class="field"><span>Horas de trabalho</span><input type="number" min="0.5" step="0.5" formControlName="hours" /></label>
       <button type="button" class="button button--ghost" (click)="applyReference()">Usar referência</button>
     </div>
     <p class="small muted">Referência sugerida: 1 hora ≈ {{ (store.rules()?.suggestedHourlyReference ?? 10) | cu }}. O preço é livre.</p>
     <label class="toggle"><input type="checkbox" formControlName="active" /> Visível na vitrine</label>
     <div class="actions">
-      <button type="submit" class="button" [disabled]="form.invalid">{{ editingId() ? 'Salvar' : 'Publicar' }}</button>
+      <button type="submit" class="button">{{ editingId() ? 'Salvar' : 'Publicar' }}</button>
       @if (editingId()) {
         <button type="button" class="button button--ghost" (click)="cancelEdit()">Cancelar</button>
       }

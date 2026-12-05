@@ -22,3 +22,7 @@ CLAUDE.md
 *.iml
 .DS_Store
 Thumbs.db
+
+# Flutter: arquivos gerados por máquina e logs de execução
+**/flutter/ephemeral/
+*.log

@@ -5,6 +5,8 @@ import com.escambo.application.port.in.IdentityUseCase.RegisterCommand;
 import com.escambo.application.port.in.OfferUseCase;
 import com.escambo.application.port.in.OfferUseCase.OfferCommand;
 import com.escambo.application.port.in.TradeUseCase;
+import com.escambo.application.port.out.MemberRepository;
+import com.escambo.domain.member.EmailAddress;
 import com.escambo.domain.member.Role;
 import com.escambo.domain.offer.OfferType;
 import org.springframework.boot.ApplicationRunner;
@@ -18,6 +20,7 @@ import java.util.List;
 /**
  * Reproduz o exemplo da seção 2 do documento: João conserta a pia de Maria
  * (32 CU), recebe, e compra um bolo da Ana (15 CU, reservado). Perfil "demo".
+ * Idempotente: com MongoDB os dados persistem, então só semeia o banco vazio.
  */
 @Configuration(proxyBeanMethods = false)
 @Profile("demo")
@@ -26,9 +29,13 @@ public class DemoDataSeeder {
     static final String DEMO_PASSWORD = "Troca2026demo";
 
     @Bean
-    ApplicationRunner seedDemo(IdentityUseCase identity, OfferUseCase offers, TradeUseCase trades) {
+    ApplicationRunner seedDemo(IdentityUseCase identity, OfferUseCase offers, TradeUseCase trades,
+                               MemberRepository members) {
         return args -> {
             identity.ensureAdmin("admin@escambo.local", DEMO_PASSWORD, "Administração Escambo", Role.ADMIN);
+            if (members.findByEmail(new EmailAddress("joao@escambo.local")).isPresent()) {
+                return;
+            }
             var joao = register(identity, "joao", "João", "Centro", List.of("Hidráulica", "Reparos"));
             var maria = register(identity, "maria", "Maria", "Centro", List.of("Costura"));
             var ana = register(identity, "ana", "Ana", "Centro", List.of("Confeitaria"));

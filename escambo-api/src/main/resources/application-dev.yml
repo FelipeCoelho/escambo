@@ -1,4 +1,12 @@
 # Somente para a máquina do desenvolvedor: segredo fictício, nunca em produção.
+spring:
+  # Mongo local do docker-compose.dev.yml (replica set rs0, porta 27018).
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27018/escambo?directConnection=true&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27018/escambo?directConnection=true&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority}
+
 escambo:
   security:
     jwt:

@@ -52,7 +52,28 @@ export class MyOffersPage {
     this.form.reset();
   }
 
+  private static readonly FIELD_LABELS: Record<string, string> = {
+    title: 'Título',
+    description: 'Descrição',
+    categoryCode: 'Categoria',
+    price: 'Preço',
+  };
+
+  protected showError(name: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
+  }
+
   protected save(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const missing = Object.entries(this.form.controls)
+        .filter(([, control]) => control.invalid)
+        .map(([name]) => MyOffersPage.FIELD_LABELS[name] ?? name);
+      this.notice.set(null);
+      this.error.set(`Revise os campos: ${missing.join(', ')}.`);
+      return;
+    }
     const { hours: _hours, ...value } = this.form.getRawValue();
     const request = { ...value, price: Number(value.price), photoUrl: null };
     const editingId = this.editingId();

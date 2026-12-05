@@ -1,0 +1,29 @@
+name: escambo-dev
+
+# MongoDB só para a máquina do desenvolvedor: replica set de nó único (as
+# transações da liquidação exigem replica set), SEM autenticação e acessível
+# apenas por 127.0.0.1. Porta 27018 para não colidir com outro Mongo na 27017.
+#   docker compose -f docker-compose.dev.yml up -d
+# Compass: mongodb://localhost:27018/?directConnection=true
+services:
+  mongo:
+    image: mongo:8.0.4
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-dev-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mongo-dev-data:

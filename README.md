@@ -32,14 +32,19 @@ Plataforma de troca de serviços e produtos com moeda interna, o **Coin Unidos (
 
 ### API
 
-Localmente, basta rodar `EscamboApplication` pela IDE ou `mvn spring-boot:run`. Sem perfil explícito,
-a API sobe com `dev,inmemory,demo`: segredo de desenvolvimento, adaptadores em memória e os dados que
-reproduzem o exemplo da seção 2 do documento.
+Localmente, suba o MongoDB de desenvolvimento e rode `EscamboApplication` pela IDE ou `mvn spring-boot:run`.
+Sem perfil explícito, a API sobe com `dev,demo`: segredo de desenvolvimento, MongoDB em
+`localhost:27018` e os dados que reproduzem o exemplo da seção 2 do documento (semeados só com o banco vazio).
 
 ```bash
 cd escambo-api
+docker compose -f docker-compose.dev.yml up -d   # Mongo replica set rs0, sem senha, só 127.0.0.1:27018
 mvn spring-boot:run
 ```
+
+- MongoDB Compass: `mongodb://localhost:27018/?directConnection=true` (banco `escambo`).
+- Sem Docker: `SPRING_PROFILES_ACTIVE=dev,inmemory,demo` usa os adaptadores em memória (dados somem ao reiniciar).
+- Zerar o banco de desenvolvimento: `docker compose -f docker-compose.dev.yml down -v`.
 
 Em produção o perfil é sempre `prod` (definido no Dockerfile e no compose). Sem `ESCAMBO_JWT_SECRET`, a API
 se recusa a subir, de propósito.

@@ -1,0 +1,16 @@
+# Somente para a máquina do desenvolvedor: segredo fictício, nunca em produção.
+escambo:
+  security:
+    jwt:
+      secret: ${ESCAMBO_JWT_SECRET:dev-only-insecure-jwt-secret-escambo-0123456789}
+  cors:
+    # Só em desenvolvimento: aceita a máquina local em QUALQUER porta. O
+    # "ng serve" e o "flutter run -d chrome" escolhem portas aleatórias quando a
+    # padrão está ocupada. Produção usa apenas a lista explícita de origens.
+    allowed-origin-patterns:
+      - http://localhost:[*]
+      - http://127.0.0.1:[*]
+
+logging:
+  level:
+    com.escambo: DEBUG

@@ -1,0 +1,45 @@
+<app-alert [message]="error()" />
+
+@if (offer(); as offer) {
+  <div class="two-columns">
+    <article class="panel">
+      <span class="chip">{{ offer.type === 'SERVICO' ? 'Serviço' : 'Produto' }} · {{ categories.nameOf(offer.categoryCode) }}</span>
+      <h1>{{ offer.title }}</h1>
+      <p class="lead">{{ offer.description }}</p>
+      <p>
+        <a [routerLink]="['/membros', offer.seller.id]">{{ offer.seller.name }}</a> · {{ offer.neighborhood }}
+      </p>
+      <app-rating [average]="offer.seller.averageRating" [count]="offer.seller.reviewCount" />
+    </article>
+
+    <aside class="panel panel--highlight">
+      <p class="muted small">Preço</p>
+      <p class="coin coin--big">{{ offer.price | cu }}</p>
+
+      @if (!auth.isAuthenticated()) {
+        <a class="button button--block" routerLink="/entrar" [queryParams]="{ returnUrl: '/ofertas/' + offer.id }">
+          Entrar para contratar
+        </a>
+      } @else if (isMine()) {
+        <p class="muted">Esta oferta é sua.</p>
+        <a class="button button--ghost button--block" routerLink="/minhas-ofertas">Gerenciar minhas ofertas</a>
+      } @else {
+        @if (impact(); as impact) {
+          <p class="small">
+            Depois da compra seu disponível fica em <strong>{{ impact.availableAfter | cu }}</strong>
+            (limite {{ wallet()?.floor | cu }}).
+          </p>
+          @if (!impact.allowed) {
+            <p class="alert">Essa compra ultrapassa seu limite. Ofereça algo para ganhar CU primeiro.</p>
+          }
+        }
+        <button type="button" class="button button--block" [disabled]="busy() || impact()?.allowed === false" (click)="contract()">
+          {{ offer.type === 'SERVICO' ? 'Contratar' : 'Comprar' }} por {{ offer.price | cu }}
+        </button>
+        <p class="small muted">Os CU ficam reservados e só vão para {{ offer.seller.name }} quando você confirmar a entrega.</p>
+      }
+    </aside>
+  </div>
+} @else if (!error()) {
+  <p class="muted">Carregando oferta…</p>
+}

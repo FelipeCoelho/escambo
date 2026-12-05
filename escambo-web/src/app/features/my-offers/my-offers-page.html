@@ -1,0 +1,59 @@
+<h1>Minhas ofertas</h1>
+<app-alert [message]="error()" />
+<app-alert [message]="notice()" tone="success" />
+
+<div class="two-columns">
+  <form class="panel form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ editingId() ? 'Editar oferta' : 'Nova oferta' }}</h2>
+    <fieldset class="segmented">
+      <legend>Tipo</legend>
+      <label><input type="radio" formControlName="type" value="SERVICO" /> Serviço</label>
+      <label><input type="radio" formControlName="type" value="PRODUTO" /> Produto</label>
+    </fieldset>
+    <label class="field"><span>Título</span><input type="text" formControlName="title" placeholder="Ex.: Conserto de vazamento" /></label>
+    <label class="field"><span>Descrição</span><textarea rows="3" formControlName="description"></textarea></label>
+    <label class="field">
+      <span>Categoria</span>
+      <select formControlName="categoryCode">
+        <option value="">Selecione</option>
+        @for (category of store.categories(); track category.code) {
+          <option [value]="category.code">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+    <div class="form-row">
+      <label class="field"><span>Preço (CU)</span><input type="number" min="0.01" step="0.5" formControlName="price" /></label>
+      <label class="field"><span>Horas de trabalho</span><input type="number" min="0.5" step="0.5" formControlName="hours" /></label>
+      <button type="button" class="button button--ghost" (click)="applyReference()">Usar referência</button>
+    </div>
+    <p class="small muted">Referência sugerida: 1 hora ≈ {{ (store.rules()?.suggestedHourlyReference ?? 10) | cu }}. O preço é livre.</p>
+    <label class="toggle"><input type="checkbox" formControlName="active" /> Visível na vitrine</label>
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="form.invalid">{{ editingId() ? 'Salvar' : 'Publicar' }}</button>
+      @if (editingId()) {
+        <button type="button" class="button button--ghost" (click)="cancelEdit()">Cancelar</button>
+      }
+    </div>
+    <p class="small muted">Proibido: cobrar parte em dinheiro, vender CU por reais ou ofertas ilegais.</p>
+  </form>
+
+  <section class="stack">
+    @for (offer of offers(); track offer.id) {
+      <article class="card">
+        <div class="trade-row">
+          <div>
+            <h3 class="card__title">{{ offer.title }}</h3>
+            <p class="small muted">{{ store.nameOf(offer.categoryCode) }} · {{ offer.active ? 'Na vitrine' : 'Pausada' }}</p>
+          </div>
+          <strong class="coin">{{ offer.price | cu }}</strong>
+        </div>
+        <div class="actions">
+          <button type="button" class="button button--ghost button--small" (click)="edit(offer)">Editar</button>
+          <button type="button" class="button button--ghost button--small" (click)="toggle(offer)">{{ offer.active ? 'Pausar' : 'Reativar' }}</button>
+        </div>
+      </article>
+    } @empty {
+      <app-empty-state title="Você ainda não ofereceu nada" message="Toda habilidade conta: conserto, bolo, aula, faxina, carona…" />
+    }
+  </section>
+</div>

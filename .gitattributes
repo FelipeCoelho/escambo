@@ -1,0 +1,8 @@
+# Quebras de linha LF no repositório e na cópia de trabalho: scripts que rodam
+# em containers Linux (docker-compose.yml, Dockerfile) quebram com CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary

@@ -1,0 +1,72 @@
+name: escambo
+
+services:
+  mongo:
+    image: mongo:8.0.4
+    # Replica set de nó único: habilita as transações multi-documento que
+    # tornam a liquidação atômica (RN04). Em produção: 3 membros com voto.
+    command:
+      - bash
+      - -c
+      - |
+        openssl rand -base64 756 > /tmp/mongo-keyfile
+        chmod 400 /tmp/mongo-keyfile
+        chown 999:999 /tmp/mongo-keyfile
+        exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/mongo-keyfile --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?defina MONGO_ROOT_USERNAME no .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?defina MONGO_ROOT_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$${MONGO_INITDB_ROOT_USERNAME}" -p "$${MONGO_INITDB_ROOT_PASSWORD}"
+          --authenticationDatabase admin --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}).ok }"
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - escambo
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/escambo?authSource=admin&replicaSet=rs0&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority
+      ESCAMBO_JWT_SECRET: ${ESCAMBO_JWT_SECRET:?defina ESCAMBO_JWT_SECRET no .env}
+      ESCAMBO_CORS_ALLOWED_ORIGINS: ${ESCAMBO_CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost:5200,http://127.0.0.1:5200}
+      ESCAMBO_ADMIN_EMAIL: ${ESCAMBO_ADMIN_EMAIL:-}
+      ESCAMBO_ADMIN_PASSWORD: ${ESCAMBO_ADMIN_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    networks:
+      - escambo
+
+volumes:
+  mongo-data:
+
+networks:
+  escambo:

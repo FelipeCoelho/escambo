@@ -1,0 +1,50 @@
+<section class="hero">
+  <h1>Troque o que você sabe fazer pelo que você precisa.</h1>
+  <p class="muted">
+    Ofereça serviços ou produtos, receba Coin Unidos e use os CU para contratar outras pessoas do bairro — sem dinheiro.
+  </p>
+  @if (!auth.isAuthenticated()) {
+    <a class="button" routerLink="/cadastro">Quero participar</a>
+  } @else {
+    <a class="button" routerLink="/minhas-ofertas">+ Oferecer</a>
+  }
+</section>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="field">
+    <span>Buscar</span>
+    <input type="search" formControlName="q" placeholder="Ex.: encanador, bolo, aula" />
+  </label>
+  <label class="field">
+    <span>Bairro</span>
+    <input type="text" formControlName="neighborhood" placeholder="Todos" />
+  </label>
+  <button type="submit" class="button">Buscar</button>
+</form>
+
+<div class="chips chips--scroll" role="group" aria-label="Categorias">
+  @for (item of store.categories(); track item.code) {
+    <button type="button" class="chip chip--button" [class.is-selected]="category() === item.code"
+            [attr.aria-pressed]="category() === item.code" (click)="selectCategory(item.code)">
+      {{ item.name }}
+    </button>
+  }
+</div>
+
+<app-alert [message]="error()" />
+
+@if (loading()) {
+  <p class="muted" aria-live="polite">Carregando ofertas…</p>
+} @else if (result(); as page) {
+  @if (page.items.length > 0) {
+    <div class="grid-cards">
+      @for (offer of page.items; track offer.id) {
+        <app-offer-card [offer]="offer" />
+      }
+    </div>
+  } @else {
+    <app-empty-state title="Nenhuma oferta encontrada" message="Que tal ser a primeira pessoa a oferecer isso no seu bairro?">
+      <a class="button" routerLink="/minhas-ofertas">+ Oferecer</a>
+    </app-empty-state>
+  }
+}

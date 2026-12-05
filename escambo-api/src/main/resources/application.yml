@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: escambo-api
+  profiles:
+    # Sem perfil explícito (ex.: "Run" na IDE) sobe o ambiente local completo:
+    # segredo de desenvolvimento + adaptadores em memória + dados de demonstração.
+    # Produção sempre define SPRING_PROFILES_ACTIVE=prod (Dockerfile/compose),
+    # o que desativa este padrão.
+    default: dev,inmemory,demo
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/escambo?directConnection=true&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/escambo?directConnection=true&retryWrites=true&retryReads=true&w=majority&journal=true&readConcernLevel=majority}
+      auto-index-creation: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+escambo:
+  security:
+    jwt:
+      secret: ${ESCAMBO_JWT_SECRET:}
+      issuer: escambo
+      ttl: PT1H
+  cors:
+    # Para o navegador, localhost e 127.0.0.1 são origens diferentes: as duas
+    # formas são liberadas em desenvolvimento. Produção define a lista no .env.
+    allowed-origins: ${ESCAMBO_CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://localhost:5200,http://127.0.0.1:5200}
+  trades:
+    auto-confirm-window: P7D
+    auto-confirm-check-interval: PT15M
+  bootstrap:
+    admin-email: ${ESCAMBO_ADMIN_EMAIL:}
+    admin-password: ${ESCAMBO_ADMIN_PASSWORD:}
+
+logging:
+  level:
+    org.mongodb.driver: WARN

@@ -1,0 +1,63 @@
+package com.escambo.adapter.in.web;
+
+import com.escambo.adapter.in.web.offer.OfferController;
+import com.escambo.application.port.in.IdentityUseCase;
+import com.escambo.application.port.in.OfferUseCase;
+import com.escambo.application.port.in.WalletUseCase;
+import com.escambo.config.SecurityConfig;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Perfil dev: a máquina local é aceita em qualquer porta (ng serve/flutter com porta aleatória). */
+@WebMvcTest(OfferController.class)
+@Import({SecurityConfig.class, MemberNames.class})
+@ActiveProfiles("dev")
+class CorsDevProfileWebTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private OfferUseCase offers;
+
+    @MockitoBean
+    private WalletUseCase wallets;
+
+    @MockitoBean
+    private IdentityUseCase identity;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://localhost:54090", "http://127.0.0.1:61234", "http://localhost:4200"})
+    void maquinaLocalEmQualquerPortaEPermitida(String origin) throws Exception {
+        mvc.perform(options("/api/v1/offers")
+                        .header(HttpHeaders.ORIGIN, origin)
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"https://evil.example", "http://localhost.evil.example:4200", "http://192.168.0.10:4200"})
+    void origensExternasContinuamBloqueadas(String origin) throws Exception {
+        mvc.perform(options("/api/v1/offers")
+                        .header(HttpHeaders.ORIGIN, origin)
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isForbidden());
+    }
+}

@@ -1,0 +1,6 @@
+# Perfil de produção: tudo vem de variáveis de ambiente (MONGODB_URI,
+# ESCAMBO_JWT_SECRET, ESCAMBO_CORS_ALLOWED_ORIGINS...). Sem segredo, a API
+# não sobe — de propósito.
+logging:
+  level:
+    com.escambo: INFO

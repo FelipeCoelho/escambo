@@ -1,0 +1,116 @@
+<app-alert [message]="error()" />
+<app-alert [message]="notice()" tone="success" />
+
+@if (trade(); as trade) {
+  <header class="page-header">
+    <div>
+      <p class="small muted">{{ trade.myRole === 'COMPRADOR' ? 'Você contratou de' : 'Você vendeu para' }} {{ trade.counterpartName }}</p>
+      <h1>{{ trade.offerTitle }}</h1>
+      <p class="coin coin--big">{{ trade.price | cu }}</p>
+    </div>
+    <app-trade-status [status]="trade.status" />
+  </header>
+
+  <div class="two-columns">
+    <section class="stack">
+      <article class="panel">
+        <h2>Andamento</h2>
+        <ol class="timeline">
+          <li class="is-done">Contratada em {{ trade.createdAt | date: 'd MMM, HH:mm' }} — CU reservados</li>
+          <li [class.is-done]="!!trade.deliveredAt">
+            @if (trade.deliveredAt) {
+              Marcada como entregue em {{ trade.deliveredAt | date: 'd MMM, HH:mm' }}
+            } @else {
+              Aguardando a entrega
+            }
+          </li>
+          <li [class.is-done]="trade.status === 'CONCLUIDA'">
+            @switch (trade.status) {
+              @case ('CONCLUIDA') { Concluída — CU liberados para quem vendeu }
+              @case ('CANCELADA') { Cancelada — reserva devolvida }
+              @case ('EM_DISPUTA') { Em disputa: {{ trade.disputeReason }} }
+              @default {
+                Confirmação
+                @if (trade.autoConfirmAt) {
+                  (automática em {{ trade.autoConfirmAt | date: 'd MMM' }})
+                }
+              }
+            }
+          </li>
+        </ol>
+
+        <div class="actions">
+          @if (actions.canDeliver(trade)) {
+            <button type="button" class="button" [disabled]="busy()" (click)="deliver()">Marcar como entregue</button>
+          }
+          @if (actions.canConfirm(trade)) {
+            <button type="button" class="button" [disabled]="busy()" (click)="confirm()">Confirmar e liberar {{ trade.price | cu }}</button>
+          }
+          @if (actions.canRequestCancel(trade)) {
+            <button type="button" class="button button--ghost" [disabled]="busy()" (click)="requestCancel()">Pedir cancelamento</button>
+          } @else if (trade.status === 'RESERVADA') {
+            <p class="small muted">Você pediu o cancelamento; ele vale quando a outra parte também pedir.</p>
+          }
+        </div>
+
+        @if (actions.canDispute(trade)) {
+          <details>
+            <summary>Tive um problema</summary>
+            <form class="form" [formGroup]="disputeForm" (ngSubmit)="dispute()" novalidate>
+              <label class="field"><span>O que aconteceu?</span><textarea rows="3" formControlName="reason"></textarea></label>
+              <button type="submit" class="button button--danger" [disabled]="disputeForm.invalid || busy()">Abrir disputa</button>
+            </form>
+          </details>
+        }
+      </article>
+
+      @if (trade.reviewPending) {
+        <form class="panel form" [formGroup]="reviewForm" (ngSubmit)="review()">
+          <h2>Avalie {{ trade.counterpartName }}</h2>
+          <fieldset class="stars">
+            <legend class="small muted">Nota</legend>
+            @for (value of ratings; track value) {
+              <label><input type="radio" formControlName="rating" [value]="value" /> {{ value }} ★</label>
+            }
+          </fieldset>
+          <label class="field"><span>Comentário (opcional)</span><textarea rows="2" formControlName="comment"></textarea></label>
+          <button type="submit" class="button" [disabled]="busy()">Enviar avaliação</button>
+        </form>
+      }
+
+      @if (trade.reviews.length > 0) {
+        <article class="panel">
+          <h2>Avaliações</h2>
+          @for (review of trade.reviews; track review.authorId) {
+            <p><strong>{{ review.authorName }}</strong> · {{ review.rating }} ★</p>
+            @if (review.comment) {
+              <p class="muted">{{ review.comment }}</p>
+            }
+          }
+        </article>
+      }
+    </section>
+
+    <section class="panel chat" aria-label="Conversa">
+      <h2>Conversa</h2>
+      <ul class="chat__list" aria-live="polite">
+        @for (message of messages(); track message.id) {
+          <li class="chat__message" [class.chat__message--mine]="message.mine">
+            <p>{{ message.text }}</p>
+            <p class="small muted">{{ message.mine ? 'Você' : message.senderName }} · {{ message.sentAt | date: 'd/MM HH:mm' }}</p>
+          </li>
+        } @empty {
+          <li class="muted small">Combine dia e hora por aqui.</li>
+        }
+      </ul>
+      <form class="chat__form" [formGroup]="chatForm" (ngSubmit)="sendMessage()">
+        <label class="sr-only" for="chat-text">Mensagem</label>
+        <input id="chat-text" type="text" formControlName="text" placeholder="Escreva uma mensagem" autocomplete="off" />
+        <button type="submit" class="button" [disabled]="chatForm.invalid">Enviar</button>
+      </form>
+    </section>
+  </div>
+  <p><a routerLink="/trocas">← Voltar para trocas</a></p>
+} @else if (!error()) {
+  <p class="muted">Carregando troca…</p>
+}

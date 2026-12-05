@@ -1,0 +1,44 @@
+<h1>Administração</h1>
+<app-alert [message]="error()" />
+<app-alert [message]="notice()" tone="success" />
+
+@if (health(); as health) {
+  <section class="stats" aria-label="Auditoria do livro-razão">
+    <div class="stat">
+      <p class="stat__label">Soma de todos os saldos</p>
+      <p class="stat__value">{{ health.totalSum | cu }}</p>
+      <p class="small" [class.negative]="!health.balanced">{{ health.balanced ? 'Livro-razão equilibrado ✓' : 'Desequilíbrio detectado!' }}</p>
+    </div>
+    <div class="stat"><p class="stat__label">Lançamentos</p><p class="stat__value">{{ health.entries }}</p></div>
+    <div class="stat"><p class="stat__label">Membros</p><p class="stat__value">{{ health.members }}</p></div>
+    <div class="stat"><p class="stat__label">Disputas abertas</p><p class="stat__value">{{ health.openDisputes }}</p></div>
+  </section>
+}
+
+<h2>Disputas</h2>
+<div class="stack">
+  @for (dispute of disputes(); track dispute.tradeId) {
+    <article class="panel">
+      <h3 class="card__title">{{ dispute.offerTitle }} · {{ dispute.price | cu }}</h3>
+      <p class="small muted">Comprador: {{ dispute.buyerName }} · Vendedor: {{ dispute.sellerName }}</p>
+      <p>{{ dispute.reason }}</p>
+      <div class="actions">
+        <button type="button" class="button" (click)="resolve(dispute, 'FAVOR_VENDEDOR')">A favor do vendedor (liquida)</button>
+        <button type="button" class="button button--ghost" (click)="resolve(dispute, 'FAVOR_COMPRADOR')">A favor do comprador (devolve)</button>
+      </div>
+    </article>
+  } @empty {
+    <app-empty-state title="Nenhuma disputa aberta" />
+  }
+</div>
+
+<h2>Moderação</h2>
+<form class="panel form narrow" [formGroup]="moderation">
+  <label class="field"><span>ID do membro</span><input type="text" formControlName="memberId" /></label>
+  <div class="actions">
+    <button type="button" class="button button--danger" [disabled]="!moderation.controls.memberId.value" (click)="suspend()">Suspender</button>
+    <button type="button" class="button button--ghost" [disabled]="!moderation.controls.memberId.value" (click)="reactivate()">Reativar</button>
+  </div>
+  <label class="field"><span>ID da oferta proibida</span><input type="text" formControlName="offerId" /></label>
+  <button type="button" class="button button--danger" [disabled]="!moderation.controls.offerId.value" (click)="deactivateOffer()">Retirar da vitrine</button>
+</form>

@@ -1,0 +1,12 @@
+# Adaptadores em memória (troca de adaptador sem tocar no núcleo). Dados somem ao reiniciar.
+spring:
+  data:
+    mongodb:
+      auto-index-creation: false
+
+management:
+  health:
+    mongo:
+      enabled: false
+    mongodb:
+      enabled: false

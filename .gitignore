@@ -1,0 +1,24 @@
+# Dependências e saídas de build
+node_modules/
+target/
+dist/
+build/
+.angular/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Segredos e configuração local
+.env
+*.local.yml
+
+# Saídas de teste geradas pelo pipeline de agentes
+baseline-*.txt
+
+# Arquivos gerados por ferramentas locais da IDE
+CLAUDE.md
+.claude/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
